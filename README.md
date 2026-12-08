@@ -1,4 +1,4 @@
-# Huis Law IP
+# Huis IP
 
 The Legal Intelligence Operating System: an AI-powered platform that connects the communications, evidence, documents, people, deadlines, research and strategy behind every legal matter.
 
