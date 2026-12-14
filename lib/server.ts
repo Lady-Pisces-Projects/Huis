@@ -69,7 +69,15 @@ export async function getSession(): Promise<SessionPayload | null> {
   const jar = await cookies();
   const s = await unseal<SessionPayload>(jar.get(COOKIE.session)?.value, authConfig().sessionKey, "session");
   // A session without a version can't be revoked, so it is not accepted.
-  return s && typeof s.sessionVersion === "number" ? s : null;
+  if (!s || typeof s.sessionVersion !== "number") return null;
+  if (s.provider === "password") {
+    if (process.env.HUIS_PASSWORD_LOGIN !== "1") return null;
+    const valid = await db().withFirm(s, async ({ client }) =>
+      (await client.query("SELECT huis.password_current($1) AS ok", [s.subject])).rows[0]?.ok === true
+    ).catch(() => false);
+    if (!valid) return null;
+  }
+  return s;
 }
 
 export async function clearAuthCookies(): Promise<void> {
