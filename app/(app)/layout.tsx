@@ -51,6 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {canBrand ? <Link href="/branding">Branding</Link> : null}
         <div className="spacer" />
         <div className="who">{actor.fullName}<br />{ROLE_LABELS[actor.role]}</div>
+        {process.env.HUIS_PASSWORD_LOGIN === "1" && <Link href="/password">Password</Link>}
         <form action="/api/auth/signout" method="post"><button type="submit">Sign out</button></form>
       </nav>
       <main className="main">
