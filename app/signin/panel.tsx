@@ -1,8 +1,11 @@
+import { passwordLogin } from "./password-actions";
 import Link from "next/link";
 import { getSession } from "../../lib/server";
 import { authConfig } from "../../src/auth/config";
 
 const REASONS: Record<string, string> = {
+  password: "Sign-in failed. Check your details or try again in 15 minutes.",
+  recent: "Sign in again with Google or Microsoft 365, then choose Password in the menu.",
   cancelled: "Sign-in was cancelled.",
   invalid: "That sign-in attempt expired or was invalid. Please try again.",
   failed: "We couldn't complete sign-in. Please try again.",
@@ -52,10 +55,21 @@ export async function SignInPanel({ reason, mode }: { reason?: string; mode: "si
         {reason && REASONS[reason] ? <div className={`flash ${reason === "signedout" ? "success" : "error"}`}>{REASONS[reason]}</div> : null}
         {signedIn ? <div className="flash success">You&apos;re already signed in. <Link href="/dashboard">Go to your dashboard</Link></div> : null}
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {microsoftReady ? <a className="button ms-button" href="/api/auth/microsoft/start"><MicrosoftMark />{verb} with Microsoft</a> : null}
+          {microsoftReady ? <a className="button ms-button" href="/api/auth/microsoft/start"><MicrosoftMark />{verb} with Microsoft 365</a> : null}
           {googleReady ? <a className="button ms-button" href="/api/auth/google/start"><GoogleMark />{verb} with Google</a> : null}
         </div>
-        {!microsoftReady && !googleReady ? <div className="flash error">Sign-in is not configured on this server yet.</div> : null}
+        {mode === "signin" && process.env.HUIS_PASSWORD_LOGIN === "1" && (
+          <form action={passwordLogin} style={{display:"grid",gap:12,marginTop:18}}>
+            <strong>Or use your Huis Law account</strong>
+            <label>Username <input name="username" autoComplete="username" autoCapitalize="none" required maxLength={64} /></label>
+            <label>Password <input name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
+            <button type="submit" className="button">Log in</button>
+            <details><summary>Set or reset a password</summary>
+              <p>Sign in above with your linked Google or Microsoft 365 account, then choose Password in the menu. If you lost access, contact your firm administrator.</p>
+            </details>
+          </form>
+        )}
+        {!microsoftReady && !googleReady && (mode === "signup" || process.env.HUIS_PASSWORD_LOGIN !== "1") ? <div className="flash error">Sign-in is not configured on this server yet.</div> : null}
         {mode === "signin"
           ? <p className="notice" style={{ marginTop: 16 }}>New to Huis? <Link href="/signup">Start your 7-day free trial</Link>.</p>
           : <p className="notice" style={{ marginTop: 16 }}>Already have an account? <Link href="/signin">Sign in</Link>. Joining your firm? Use the invitation link your administrator sent you.</p>}
